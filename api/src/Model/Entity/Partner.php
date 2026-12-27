@@ -16,6 +16,7 @@ use Cake\ORM\Entity;
  * @property string|null $phone
  * @property string|null $email
  * @property string|null $taxnumber
+ * @property float|null $sales_margin
  *
  * @property \App\Model\Entity\Company $company
  * @property \App\Model\Entity\Group $group
@@ -42,6 +43,7 @@ class Partner extends Entity
         'phone' => true,
         'email' => true,
         'taxnumber' => true,
+        'sales_margin' => true,
         'company' => true,
         'group' => true,
         'invoices' => true

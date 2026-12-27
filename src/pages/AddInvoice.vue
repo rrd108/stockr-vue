@@ -49,6 +49,12 @@
   )
   const buyerGroups = computed(() => (store.groups && Array.isArray(store.groups) ? store.groups.filter(group => group.percentage > 0) : []))
 
+  // Partners with a fixed sales margin override every buyer group's percentage
+  const marginFor = group => {
+    const fixed = invoicePartner.value ? invoicePartner.value.sales_margin : null
+    return fixed !== null && fixed !== undefined && fixed !== '' ? Number(fixed) : group.percentage
+  }
+
   const hasOnlyOneStorage = computed(() => {
     return store.storages && Array.isArray(store.storages) && store.storages.length === 1
   })
@@ -58,7 +64,8 @@
     if (!products.value || !Array.isArray(products.value)) {
       return []
     }
-    return showProductsOnlyInStock.value ? products.value.filter(product => product.stock > 0) : products.value
+    const activeOnly = products.value.filter(product => product.active !== false)
+    return showProductsOnlyInStock.value ? activeOnly.filter(product => product.stock > 0) : activeOnly
   })
 
   const emptyItem = {
@@ -74,10 +81,11 @@
     if (!products.value || !Array.isArray(products.value)) {
       return
     }
-    let _product = products.value.find(product => product.name == item.value.product)
+    const activeProducts = products.value.filter(product => product.active !== false)
+    let _product = activeProducts.find(product => product.name == item.value.product)
     let autoAddItem = false
     if (!_product) {
-      _product = products.value.find(product => product.ean == item.value.product || product.name.includes(item.value.product))
+      _product = activeProducts.find(product => product.ean == item.value.product || product.name.includes(item.value.product))
       autoAddItem = true
     }
 
@@ -101,7 +109,7 @@
     // Initialize sellingPrices for each buyer group
     sellingPrices.value = {}
     buyerGroups.value.forEach(group => {
-      sellingPrices.value[group.id] = (item.value.price * (1 + group.percentage / 100)).toFixed(2)
+      sellingPrices.value[group.id] = (item.value.price * (1 + marginFor(group) / 100)).toFixed(2)
     })
 
     if (autoAddItem) {
@@ -120,7 +128,7 @@
     newPrice => {
       if (newPrice && buyerGroups.value.length > 0) {
         buyerGroups.value.forEach(group => {
-          sellingPrices.value[group.id] = (newPrice * (1 + group.percentage / 100)).toFixed(2)
+          sellingPrices.value[group.id] = (newPrice * (1 + marginFor(group) / 100)).toFixed(2)
         })
       }
     }
