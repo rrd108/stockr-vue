@@ -95,6 +95,10 @@ class PartnersTable extends Table
             ->email('email')
             ->allowEmptyString('email');
 
+        $validator
+            ->decimal('sales_margin')
+            ->allowEmptyString('sales_margin');
+
         return $validator;
     }
 

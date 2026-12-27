@@ -5,6 +5,10 @@
       <quick-edit v-model="partner.name" buttonCancelText="X" @input="edit('name')" />
     </h1>
     <h2>{{ partner.group.name }} {{ partner.group.percentage }}%</h2>
+    <h4>
+      <i class="fi-price-tag" title="Fix árrés % (üresen a csoport %)"></i>
+      <quick-edit v-model="partner.sales_margin" emptyText="Fix árrés %" buttonCancelText="X" @input="edit('sales_margin')" />
+    </h4>
     <h3>
       <i class="fi-marker" :title="Cím"></i>
       <quick-edit v-model="partner.zip" :emptyText="Irsz" buttonCancelText="X" @input="edit('zip')" />
@@ -52,8 +56,12 @@
         if (!this.partner || !this.store.company || !this.store.company.id) {
           return
         }
+        let value = this.partner[property]
+        if (property === 'sales_margin' && value === '') {
+          value = null
+        }
         let partner = {}
-        partner[property] = this.partner[property]
+        partner[property] = value
         axios
           .put(
             `${import.meta.env.VITE_API_URL}partners/${this.partner.id}.json?company=${this.store.company.id}`,
@@ -61,11 +69,14 @@
             this.store.tokenHeader
           )
           .then(response => {
-            // Update partner in store
+            // Update partner in store, preserving associated data like group
             if (this.store.partners && Array.isArray(this.store.partners)) {
               const index = this.store.partners.findIndex(p => p.id == response.data.partner.id)
               if (index !== -1) {
-                this.store.partners[index] = response.data.partner
+                this.store.partners[index] = {
+                  ...this.store.partners[index],
+                  ...response.data.partner,
+                }
               } else {
                 this.store.partners.push(response.data.partner)
               }

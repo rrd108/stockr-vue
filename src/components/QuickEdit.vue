@@ -49,7 +49,7 @@ export default {
 
     const startEdit = () => {
       isEditing.value = true
-      editValue.value = props.modelValue || ''
+      editValue.value = props.modelValue ?? ''
       nextTick(() => {
         if (inputRef.value) {
           inputRef.value.focus()
@@ -66,12 +66,12 @@ export default {
 
     const cancel = () => {
       isEditing.value = false
-      editValue.value = props.modelValue || ''
+      editValue.value = props.modelValue ?? ''
     }
 
     watch(() => props.modelValue, (newValue) => {
       if (!isEditing.value) {
-        editValue.value = newValue || ''
+        editValue.value = newValue ?? ''
       }
     })
 

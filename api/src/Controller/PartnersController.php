@@ -70,12 +70,11 @@ class PartnersController extends AppController
      */
     public function edit($id = null)
     {
-        $partner = $this->Partners->get($id, contain: []);
+        $partner = $this->Partners->get($id, contain: ['Groups']);
         if ($this->request->is(['patch', 'post', 'put'])) {
             $partner = $this->Partners->patchEntity($partner, $this->request->getData());
             $this->Partners->save($partner);
         }
-        $this->set(compact('partner'));
         $this->set(compact('partner'));
         $this->viewBuilder()->setOption('serialize', ['partner']);
     }

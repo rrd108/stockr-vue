@@ -19,6 +19,9 @@
           </option>
         </select>
 
+        <label for="sales_margin"> Fix árrés % (az innen beszerzett termékek eladási ára, üresen a csoport %) </label>
+        <input type="number" step="0.01" id="sales_margin" v-model="salesMargin" />
+
         <label for="size"> Irsz </label>
         <input type="text" v-model="zip" />
 
@@ -46,12 +49,14 @@
 
 <script>
   import axios from 'axios'
+  import { useStockrStore } from '@/stores'
 
   export default {
     name: 'AddPartner',
 
     data() {
       return {
+        store: null,
         address: '',
         city: '',
         email: '',
@@ -59,6 +64,7 @@
         isSaved: false,
         name: '',
         phone: '',
+        salesMargin: '',
         taxnumber: '',
         zip: '',
       }
@@ -71,39 +77,39 @@
 
     computed: {
       groups() {
-        return this.$store.groups
+        return this.store ? this.store.groups : []
       },
     },
 
     created() {
-      if (Object.keys(this.$store.groups).length === 0) {
-        this.$store.dispatch('getGroups')
-      }
+      this.store = useStockrStore()
     },
 
     methods: {
       addPartner() {
+        const selectedGroup = this.groups.find(group => group.name == this.group)
         let data = {
-          company_id: this.$store.company.id,
+          company_id: this.store.company.id,
           address: this.address,
           city: this.city,
           email: this.email,
-          group_id: this.groups.find(group => group.name == this.group).id,
+          group_id: selectedGroup.id,
           name: this.name,
           phone: this.phone,
+          sales_margin: this.salesMargin === '' || this.salesMargin === null ? null : this.salesMargin,
           taxnumber: this.taxnumber,
           zip: this.zip,
         }
         let data4vue = {
-          group: this.groups.find(group => group.name == this.group),
+          group: selectedGroup,
         }
 
         axios
-          .post(import.meta.env.VITE_API_URL + 'partners.json?company=' + this.$store.company.id, data, this.$store.tokenHeader)
+          .post(import.meta.env.VITE_API_URL + 'partners.json?company=' + this.store.company.id, data, this.store.tokenHeader)
           .then(response => {
             if (response.data.partner.id) {
               this.isSaved = true
-              this.$store.commit('addPartner', {
+              this.store.partners.push({
                 ...response.data.partner,
                 ...data4vue,
               })
@@ -113,7 +119,7 @@
       },
       initializeForm() {
         // TODO
-        this.address = this.city = this.email = this.group = this.name = this.phone = this.zip = ''
+        this.address = this.city = this.email = this.group = this.name = this.phone = this.salesMargin = this.zip = ''
         this.isSaved = false
       },
     },
